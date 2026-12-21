@@ -1,0 +1,80 @@
+﻿== Fitter summary
+Fitter Status : Successful - Tue Dec 22 00:29:23 2026
+Quartus Prime Version : 18.1.0 Build 625 09/12/2018 SJ Lite Edition
+Revision Name : terasic_de10lite
+Top-level Entity Name : terasic_de10lite
+Family : MAX 10
+Device : 10M50DAF484C7G
+Timing Models : Final
+Total logic elements : 6,942 / 49,760 ( 14 % )
+    Total combinational functions : 5,925 / 49,760 ( 12 % )
+    Dedicated logic registers : 4,117 / 49,760 ( 8 % )
+Total registers : 4201
+Total pins : 56 / 360 ( 16 % )
+Total virtual pins : 0
+Total memory bits : 845,332 / 1,677,312 ( 50 % )
+Embedded Multiplier 9-bit elements : 8 / 288 ( 3 % )
+Total PLLs : 2 / 4 ( 50 % )
+UFM blocks : 0 / 1 ( 0 % )
+ADC blocks : 0 / 2 ( 0 % )
+; M9Ks                                        ; 125 / 182 ( 69 % )             ;
+== Timing (sta.rpt): Fmax / Setup / Hold / Unconstrained
+; Slow 1200mV 85C Model Fmax Summary                                                                                                              ;
++------------+-----------------+--------------------------------------------------+---------------------------------------------------------------+
+; Fmax       ; Restricted Fmax ; Clock Name                                       ; Note                                                          ;
++------------+-----------------+--------------------------------------------------+---------------------------------------------------------------+
+; 75.8 MHz   ; 75.8 MHz        ; altpll:sys_pll|altpll_i731:auto_generated|clk[0] ;                                                               ;
+; 97.18 MHz  ; 97.18 MHz       ; altpll:vga_pll|altpll_cas:auto_generated|clk[0]  ;                                                               ;
+; 992.06 MHz ; 250.0 MHz       ; clk50                                            ; limit due to minimum period restriction (max I/O toggle rate) ;
++------------+-----------------+--------------------------------------------------+---------------------------------------------------------------+
++---------------------------------------------------------------------------+
+; Slow 1200mV 85C Model Setup Summary                                       ;
++--------------------------------------------------+--------+---------------+
+; Clock                                            ; Slack  ; End Point TNS ;
++--------------------------------------------------+--------+---------------+
+; sdram_clk_pin                                    ; 2.242  ; 0.000         ;
+; altpll:sys_pll|altpll_i731:auto_generated|clk[0] ; 4.815  ; 0.000         ;
+; clk50                                            ; 18.992 ; 0.000         ;
+; altpll:vga_pll|altpll_cas:auto_generated|clk[0]  ; 29.392 ; 0.000         ;
++--------------------------------------------------+--------+---------------+
++---------------------------------------------------------------------------+
+; Slow 1200mV 85C Model Hold Summary                                        ;
++--------------------------------------------------+--------+---------------+
+; Clock                                            ; Slack  ; End Point TNS ;
++--------------------------------------------------+--------+---------------+
+; altpll:sys_pll|altpll_i731:auto_generated|clk[0] ; 0.340  ; 0.000         ;
+; altpll:vga_pll|altpll_cas:auto_generated|clk[0]  ; 0.343  ; 0.000         ;
+; clk50                                            ; 0.425  ; 0.000         ;
+; sdram_clk_pin                                    ; 13.772 ; 0.000         ;
++--------------------------------------------------+--------+---------------+
+; Unconstrained Paths Summary                    ;
++---------------------------------+-------+------+
+; Property                        ; Setup ; Hold ;
++---------------------------------+-------+------+
+; Illegal Clocks                  ; 0     ; 0    ;
+; Unconstrained Clocks            ; 0     ; 0    ;
+; Clock Status Summary                                                                                            ;
++------------------------------------+--------------------------------------------------+-----------+-------------+
+; Target                             ; Clock                                            ; Type      ; Status      ;
++------------------------------------+--------------------------------------------------+-----------+-------------+
+; clk50                              ; clk50                                            ; Base      ; Constrained ;
+; sdram_clock                        ; sdram_clk_pin                                    ; Generated ; Constrained ;
+; sys_pll|auto_generated|pll1|clk[0] ; altpll:sys_pll|altpll_i731:auto_generated|clk[0] ; Generated ; Constrained ;
+; sys_pll|auto_generated|pll1|clk[1] ; altpll:sys_pll|altpll_i731:auto_generated|clk[1] ; Generated ; Constrained ;
+; vga_pll|auto_generated|pll1|clk[0] ; altpll:vga_pll|altpll_cas:auto_generated|clk[0]  ; Generated ; Constrained ;
++------------------------------------+--------------------------------------------------+-----------+-------------+
++--------------------------+
+; Timing Analyzer Messages ;
++--------------------------+
+== Warnings (timing related, first 10)
+Warning (10036): Verilog HDL or VHDL warning at /terasic_de10lite.v(376): object "csr_bankarray_csrbank2_uptime_latch_we" assigned a value but never read File: /terasic_de10lite.v Line: 376
+Warning (12030): Port "CLK" on the entity instantiation of "vga_pll" is connected to a signal of width 1. The formal width of the signal in the module is 6.  The extra bits will be left dangling without any fan-out logic. File: /terasic_de10lite.v Line: 7907
+Warning (12010): Port "CLKENA" on the entity instantiation of "vga_pll" is connected to a signal of width 5. The formal width of the signal in the module is 6.  The extra bits will be driven by GND. File: /terasic_de10lite.v Line: 7907
+Warning (12010): Port "INCLK" on the entity instantiation of "vga_pll" is connected to a signal of width 1. The formal width of the signal in the module is 2.  The extra bits will be driven by GND. File: /terasic_de10lite.v Line: 7907
+Warning (12030): Port "CLK" on the entity instantiation of "sys_pll" is connected to a signal of width 2. The formal width of the signal in the module is 6.  The extra bits will be left dangling without any fan-out logic. File: /terasic_de10lite.v Line: 7759
+Warning (12010): Port "CLKENA" on the entity instantiation of "sys_pll" is connected to a signal of width 5. The formal width of the signal in the module is 6.  The extra bits will be driven by GND. File: /terasic_de10lite.v Line: 7759
+Warning (12010): Port "INCLK" on the entity instantiation of "sys_pll" is connected to a signal of width 1. The formal width of the signal in the module is 2.  The extra bits will be driven by GND. File: /terasic_de10lite.v Line: 7759
+Warning (276027): Inferred dual-clock RAM node "storage_8_rtl_0" from synchronous design logic.  The read-during-write behavior of a dual-clock RAM is undefined and may not match the behavior of the original design.
+Warning (276027): Inferred dual-clock RAM node "VexRiscv:VexRiscv|InstructionCache:IBusCachedPlugin_cache|ways_0_tags_rtl_0" from synchronous design logic.  The read-during-write behavior of a dual-clock RAM is undefined and may not match the behavior of the original design.
+Warning (276027): Inferred dual-clock RAM node "VexRiscv:VexRiscv|DataCache:dataCache_1|ways_0_tags_rtl_0" from synchronous design logic.  The read-during-write behavior of a dual-clock RAM is undefined and may not match the behavior of the original design.
+== Unconstrained ports (setup): 0
