@@ -1,6 +1,6 @@
 /* de10_time.h - deterministic tick formula shared by L1 (PC) and L2 (rv32 firmware).
  *
- * With DE10_DETERMINISTIC=1, DG_GetTicksMs() returns de10_clock_ms() (based on de10_det_ticks_ms(frames)),
+ * With DE10_DETERMINISTIC=1, DG_GetTicksMs() returns de10_clock_ms() (based on de10_fixed_time_ms(frames)),
  * where `frames` is the number of DG_DrawFrame() calls completed so far.
  * Every frame advances 1000/35 ms with a fixed rounding rule: ceil(frames*1000/35).
  * Ceil (not floor) guarantees I_GetTime() == (ms*35)/1000 == frames exactly,
@@ -14,7 +14,7 @@
 
 #define DE10_TICRATE 35u
 
-static inline uint32_t de10_det_ticks_ms(uint32_t frames)
+static inline uint32_t de10_fixed_time_ms(uint32_t frames)
 {
     return (frames * 1000u + (DE10_TICRATE - 1u)) / DE10_TICRATE;
 }
@@ -31,16 +31,16 @@ typedef struct {
     uint32_t idle_sleeps;  /* DG_SleepMs() calls since the last frame or idle tic */
 } de10_clock_t;
 
-static inline void de10_clock_on_frame(de10_clock_t *c) { c->frames++; c->idle_sleeps = 0; }
+static inline void de10_clock_on_frame(de10_clock_t *clock) { clock->frames++; clock->idle_sleeps = 0; }
 
-static inline void de10_clock_on_sleep(de10_clock_t *c)
+static inline void de10_clock_on_sleep(de10_clock_t *clock)
 {
-    if (++c->idle_sleeps >= 2u) { c->idle_tics++; c->idle_sleeps = 0; }
+    if (++clock->idle_sleeps >= 2u) { clock->idle_tics++; clock->idle_sleeps = 0; }
 }
 
-static inline uint32_t de10_clock_ms(const de10_clock_t *c)
+static inline uint32_t de10_clock_ms(const de10_clock_t *clock)
 {
-    return de10_det_ticks_ms(c->frames + c->idle_tics);
+    return de10_fixed_time_ms(clock->frames + clock->idle_tics);
 }
 
 #endif /* DE10_TIME_H */

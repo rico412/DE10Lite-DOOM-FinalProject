@@ -35,12 +35,12 @@ def main():
         print(__doc__)
         return 2
     soc = load_soc()
-    mm = soc.load_memmap()
+    memmap = soc.load_memmap()
     fw_base = int(__import__("json").load(open(soc.MEMMAP, encoding="utf-8"))["fw_base"], 0)
     stop_frame = int(os.environ.get("L3_STOP_FRAME", "5"))
     stop_after = int(os.environ.get("L3_STOP_AFTER", "1000000"))
 
-    import litex.tools.litex_sim as ls
+    import litex.tools.litex_sim as litex_sim
     from litex.gen import Signal, If, Display, Finish
 
     exit_base = 0xD0E00000
@@ -50,49 +50,49 @@ def main():
         src = textwrap.dedent(inspect.getsource(ldma.LiteDRAMDMAReader.add_csr))
         assert "fsm.reset.eq(~self._enable.storage)" in src
         src = src.replace("fsm.reset.eq(~self._enable.storage)", "fsm.reset.eq(1)")
-        ns = dict(vars(ldma))
-        exec(src, ns)
-        ldma.LiteDRAMDMAReader.add_csr = ns["add_csr"]
+        namespace = dict(vars(ldma))
+        exec(src, namespace)
+        ldma.LiteDRAMDMAReader.add_csr = namespace["add_csr"]
         print("[l3] VGA DMA held in reset (L3_VGA_DMA_OFF=1)")
 
-    orig_init = ls.SimSoC.__init__
+    orig_init = litex_sim.SimSoC.__init__
 
     def init(self, *a, **kw):
         orig_init(self, *a, **kw)
         cyc = Signal(64)
         started = Signal()
         start_cyc = Signal(64)
-        re_d = Signal()
-        fno = Signal(32)
-        stop_cnt = Signal(32)
+        scratch_written = Signal()
+        frame_number = Signal(32)
+        stop_counter = Signal(32)
         stopping = Signal()
         code = Signal(8)
-        since = Signal(64)
-        self.comb += [code.eq(self.ctrl._scratch.storage[0:8]), since.eq(cyc - start_cyc)]
+        cycles_since_start = Signal(64)
+        self.comb += [code.eq(self.ctrl._scratch.storage[0:8]), cycles_since_start.eq(cyc - start_cyc)]
         self.sync += cyc.eq(cyc + 1)
-        ib = self.cpu.ibus
+        instruction_bus = self.cpu.ibus
         self.sync += [
-            If(~started & ib.cyc & ib.stb & (ib.adr == (fw_base >> 2)),
+            If(~started & instruction_bus.cyc & instruction_bus.stb & (instruction_bus.adr == (fw_base >> 2)),
                started.eq(1),
                start_cyc.eq(cyc),
                Display("L3 START cyc=%0d", cyc)),
-            re_d.eq(self.ctrl._scratch.re),
-            If(re_d,
-               fno.eq(self.ctrl._scratch.storage),
+            scratch_written.eq(self.ctrl._scratch.re),
+            If(scratch_written,
+               frame_number.eq(self.ctrl._scratch.storage),
                If(self.ctrl._scratch.storage >= exit_base,
                   Display("L3 EXIT %0d cyc=%0d", code, cyc)
                ).Else(
-                  Display("L3 FRAME %0d cyc=%0d since_start=%0d", self.ctrl._scratch.storage, cyc, since)
+                  Display("L3 FRAME %0d cyc=%0d since_start=%0d", self.ctrl._scratch.storage, cyc, cycles_since_start)
                ),
                *([If(self.ctrl._scratch.storage == stop_frame, stopping.eq(1))] if stop_frame else [])),
             If(stopping,
-               stop_cnt.eq(stop_cnt + 1),
-               If(stop_cnt == stop_after,
+               stop_counter.eq(stop_counter + 1),
+               If(stop_counter == stop_after,
                   Display("L3 STOP cyc=%0d", cyc),
                   Finish())),
         ]
 
-    ls.SimSoC.__init__ = init
+    litex_sim.SimSoC.__init__ = init
     sys.argv = [sys.argv[0], "--sim"] + argv[1:]
     soc.run_sim(argv[1:])
     return 0
